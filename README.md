@@ -16,3 +16,7 @@ The included demo is synthetic and uses documentation-only IP address ranges. Re
 Use `-` as the file argument to read standard input. UTF-8 JSONL records are limited to 1 MiB including the line terminator; oversized, invalid UTF-8, duplicate-key and nonstandard JSON records are counted as malformed. `--redact-sources` replaces review-candidate source values with report-local labels, not hashes. Event names and aggregate counts remain visible; review all output before sharing. This is a heuristic summary, not anonymization or an attack verdict.
 
 Version 0.2.0: local prototype. MIT license.
+
+### Resource limits
+
+Event and source names longer than 1,024 characters are counted as malformed. Reports support at most 10,000 distinct event names and 10,000 distinct failed-login sources; exceeding either counter limit aborts with an error rather than silently dropping counts.
