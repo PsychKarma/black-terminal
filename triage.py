@@ -6,6 +6,8 @@ from collections import Counter
 from pathlib import Path
 
 MAX_RECORD_BYTES = 1024 * 1024
+MAX_DISTINCT_KEYS = 10000
+MAX_KEY_CHARS = 1024
 
 
 def unique_object(pairs):
@@ -59,6 +61,13 @@ def summarize(lines, threshold=3, redact_sources=False):
         except (ValueError, TypeError, RecursionError):
             malformed += 1
             continue
+        if len(kind) > MAX_KEY_CHARS or len(source) > MAX_KEY_CHARS:
+            malformed += 1
+            continue
+        if kind not in counts and len(counts) >= MAX_DISTINCT_KEYS:
+            raise ValueError('Distinct event limit exceeded')
+        if kind == 'login_failed' and source not in failures and len(failures) >= MAX_DISTINCT_KEYS:
+            raise ValueError('Distinct failed-login source limit exceeded')
         counts[kind] += 1
         if kind == 'login_failed':
             failures[source] += 1
